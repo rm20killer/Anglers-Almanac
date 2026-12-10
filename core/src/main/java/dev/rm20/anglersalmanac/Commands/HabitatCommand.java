@@ -60,7 +60,7 @@ public class HabitatCommand extends AbstractPlayerCommand {
             int moonPhase = timeResource.getMoonPhase();
 
             // Zone/Biome/Region Info
-            WorldMapTracker worldMapTracker = player.getWorldMapTracker();
+            WorldMapTracker worldMapTracker = playerRef.getWorldMapTracker(); // Hytale 0.8: the tracker is the PlayerRef's
             WorldMapTracker.ZoneDiscoveryInfo currentZone = worldMapTracker.getCurrentZone();
             //AnglersAlmanac.LOGGER.atInfo().log(worldMapTracker.getCurrentBiomeName());
             String rawZone = currentZone.regionName();
