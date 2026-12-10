@@ -54,7 +54,7 @@ public class SimulateFishingCommand extends AbstractPlayerCommand {
         WorldTimeResource timeResource = store.getResource(WorldTimeResource.getResourceType());
         TimePeriod timeKeyword = TimeUtils.getTimePeriod(timeResource.getGameTime().toString());
 
-        WorldMapTracker worldMapTracker = player.getWorldMapTracker();
+        WorldMapTracker worldMapTracker = playerRef.getWorldMapTracker(); // Hytale 0.8: the tracker is the PlayerRef's
         WorldMapTracker.ZoneDiscoveryInfo currentZone = worldMapTracker.getCurrentZone();
         ZoneInfo info = EnvironmentParser.parse(currentZone.regionName());
 

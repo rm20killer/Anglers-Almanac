@@ -113,8 +113,11 @@ public class CatchUtils implements ICatchManager {
         int moonPhase = timeResource.getMoonPhase();
 
         // Habitats info
-        WorldMapTracker worldMapTracker = player.getWorldMapTracker();
-        WorldMapTracker.ZoneDiscoveryInfo currentZone = worldMapTracker.getCurrentZone();
+        // Hytale 0.8: the tracker is the PlayerRef's
+        Ref<EntityStore> playerEntity = player.getReference();
+        PlayerRef trackerOwner = playerEntity != null ? commandBuffer.getComponent(playerEntity, PlayerRef.getComponentType()) : null;
+        WorldMapTracker worldMapTracker = trackerOwner != null ? trackerOwner.getWorldMapTracker() : null;
+        WorldMapTracker.ZoneDiscoveryInfo currentZone = worldMapTracker != null ? worldMapTracker.getCurrentZone() : null;
         String Region = "Unknown";
         String Biome = "Unknown";
         String zone = "Unknown";
