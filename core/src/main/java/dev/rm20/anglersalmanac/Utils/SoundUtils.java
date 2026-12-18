@@ -40,7 +40,7 @@ public class SoundUtils {
             int soundIndex = assetMap.getIndex(soundId);
             Map<Integer, com.hypixel.hytale.protocol.SoundEvent> updates = new HashMap<>();
             updates.put(soundIndex, modifiedSound);
-            UpdateSoundEvents packet = new UpdateSoundEvents(UpdateType.AddOrUpdate, assetMap.getNextIndex(), updates);
+            UpdateSoundEvents packet = new UpdateSoundEvents(UpdateType.AddOrUpdate, updates); // Hytale 0.8: no max index any more
             playerRef.getPacketHandler().write(packet);
             //AnglersAlmanac.LOGGER.atInfo().log("Changing sound asset volume to %s", newVolume);
         } catch (Exception e) {

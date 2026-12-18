@@ -8,6 +8,8 @@ import com.hypixel.hytale.math.vector.Vector3dUtil;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 import com.hypixel.hytale.protocol.SoundCategory;
+import com.hypixel.hytale.server.core.asset.common.CommonAsset;
+import com.hypixel.hytale.server.core.asset.common.CommonAssetRegistry;
 import com.hypixel.hytale.server.core.asset.common.OggVorbisInfoCache;
 import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
 import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEventLayer;
@@ -82,13 +84,38 @@ public class AudioPlayerComponent implements Component<EntityStore> {
 
         // Get duration from file info.
         SoundEventLayer layer = asset.getLayers()[0];
-        double durationSeconds = OggVorbisInfoCache.getNow(layer.getFiles()[0]).duration;
+        double durationSeconds = oggDurationSeconds(layer.getFiles()[0]);
 
         // Convert to nanoseconds (without losing precision)
         BigDecimal secDecimal = BigDecimal.valueOf(durationSeconds);
         BigDecimal nanoMultiplier = new BigDecimal("1000000000");
 
         return secDecimal.multiply(nanoMultiplier).longValue();
+    }
+
+    /**
+     * Hytale 0.8 no longer gives an Ogg file's duration: the last page's granule position (its last sample)
+     * divided by the sample rate the game still reads. 0 if the file cannot be read.
+     */
+    private static double oggDurationSeconds(String file){
+        try {
+            int sampleRate = OggVorbisInfoCache.get(file).sampleRate;
+            CommonAsset asset = CommonAssetRegistry.getByName(file);
+            if (asset == null || sampleRate <= 0) return 0;
+            byte[] data = asset.getBlob().join();
+            for (int i = data.length - 27; i >= 0; i--) {
+                if (data[i] == 'O' && data[i + 1] == 'g' && data[i + 2] == 'g' && data[i + 3] == 'S') {
+                    long granule = 0;
+                    for (int b = 7; b >= 0; b--) {
+                        granule = (granule << 8) | (data[i + 6 + b] & 0xFF);
+                    }
+                    return granule > 0 ? (double) granule / sampleRate : 0;
+                }
+            }
+        } catch (Exception e) {
+            AnglersAlmanac.LOGGER.atWarning().log("Could not read the duration of " + file + ": " + e.getMessage());
+        }
+        return 0;
     }
 
     public long getDurationOf(String soundEventId){
