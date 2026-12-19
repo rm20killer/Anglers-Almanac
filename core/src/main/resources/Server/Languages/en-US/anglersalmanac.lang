@@ -48,6 +48,9 @@ config.EnvironmentCheck.tooltip = Should the mod check environment check, e.g y 
 config.HookEntities.text = Should hook entities
 config.HookEntities.tooltip = If entities can be hooked (including players)
 
+config.EnableFishSizes.text = [TEST] Enable fish sizes (server restart required)
+config.EnableFishSizes.tooltip = If caught fish can roll different sizes (XS, S, M, L, XL) with scaled item states.
+
 ### Fishing
 fishing.bait.no = NO BAIT
 fishing.bait.used = has been used

@@ -60,6 +60,11 @@ Group #Group {
         TooltipText: "If entities can be hooked (including players)";
         Padding: (Top: 10);
       }
+      $C.@CheckBoxWithLabel #EnableFishSizes {
+        @Text = "Enable fish sizes";
+        TooltipText: "If caught fish can roll different sizes (XS, S, M, L, XL) with scaled item states";
+        Padding: (Top: 10);
+      }
     }
   }
 }

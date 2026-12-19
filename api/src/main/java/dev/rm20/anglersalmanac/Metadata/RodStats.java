@@ -34,6 +34,7 @@ public class RodStats {
     public float rarityMul;
 
     public RodStats() {
+        this(1f, 1f, 1f, 1f, 1f, 1f);
     }
 
     public RodStats(float control, float difficulty, float forgiveness, float stamina, float fishWeightMul, float rarityMul) {

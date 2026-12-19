@@ -23,6 +23,7 @@ import dev.rm20.anglersalmanac.Models.MinigameRodStats;
 import dev.rm20.anglersalmanac.Registration.*;
 import dev.rm20.anglersalmanac.Models.FishLootManager;
 import dev.rm20.anglersalmanac.Utils.BaitUtils;
+import dev.rm20.anglersalmanac.Utils.FishStateManager;
 import dev.rm20.anglersalmanac.Utils.Intergration.MMOSkillTree;
 import dev.rm20.anglersalmanac.api.AnglersAlmanacAPI;
 import dev.rm20.anglersalmanac.triggereffects.GiveRodEffect;
@@ -94,6 +95,14 @@ public class AnglersAlmanac extends JavaPlugin {
         MinigameRegistry.register("NoMinigame", new NoMinigameHandler());
         // Plugin Mod Analytics
         new HStats("55078602-d7a1-4794-b30c-f42529f3d1d4", getManifest().getVersion().toString());
+    }
+
+    @Override
+    protected void start() {
+        super.start();
+        if (Boolean.TRUE.equals(AnglersAlmanacAPI.getConfig().get().getEnableFishSizes())) {
+            FishStateManager.registerAllFishStates();
+        }
     }
 
 

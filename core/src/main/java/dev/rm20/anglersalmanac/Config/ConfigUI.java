@@ -16,6 +16,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import dev.rm20.anglersalmanac.AnglersAlmanac;
 import dev.rm20.anglersalmanac.Minigame.MinigameRegistry;
+import dev.rm20.anglersalmanac.Utils.FishStateManager;
 import dev.rm20.anglersalmanac.api.AnglersAlmanacAPI;
 import dev.rm20.codecannotation.Annotations.CodecAnnotations;
 import dev.rm20.codecannotation.AutoCodecBuilder;
@@ -48,6 +49,9 @@ public class ConfigUI extends InteractiveCustomUIPage<ConfigUI.BindingData> {
         @CodecAnnotations.Field("@HookEntites")
         public Boolean HookEntities;
 
+        @CodecAnnotations.Field("@EnableFishSizes")
+        public Boolean EnableFishSizes;
+
         public BindingData() {
         }
     }
@@ -64,6 +68,7 @@ public class ConfigUI extends InteractiveCustomUIPage<ConfigUI.BindingData> {
         uiCommandBuilder.set("#LocationCheck.TooltipText", Message.translation("anglersalmanac.config.LocationCheck.tooltip"));
         uiCommandBuilder.set("#EnvironmentCheck.TooltipText", Message.translation("anglersalmanac.config.EnvironmentCheck.tooltip"));
         uiCommandBuilder.set("#HookEntites.TooltipText", Message.translation("anglersalmanac.config.HookEntities.tooltip"));
+        uiCommandBuilder.set("#EnableFishSizes.TooltipText", Message.translation("anglersalmanac.config.EnableFishSizes.tooltip"));
 
 
         var config = AnglersAlmanacAPI.getConfig();
@@ -71,12 +76,14 @@ public class ConfigUI extends InteractiveCustomUIPage<ConfigUI.BindingData> {
         uiEventBuilder.addEventBinding(CustomUIEventBindingType.ValueChanged, "#LocationCheck #CheckBox", EventData.of("@LocationCheck", "#LocationCheck #CheckBox.Value"), false);
         uiEventBuilder.addEventBinding(CustomUIEventBindingType.ValueChanged, "#EnvironmentCheck #CheckBox", EventData.of("@EnvironmentCheck", "#EnvironmentCheck #CheckBox.Value"), false);
         uiEventBuilder.addEventBinding(CustomUIEventBindingType.ValueChanged, "#HookEntites #CheckBox", EventData.of("@HookEntites", "#HookEntites #CheckBox.Value"), false);
+        uiEventBuilder.addEventBinding(CustomUIEventBindingType.ValueChanged, "#EnableFishSizes #CheckBox", EventData.of("@EnableFishSizes", "#EnableFishSizes #CheckBox.Value"), false);
 
 
         uiCommandBuilder.set("#BaitRequired #CheckBox.Value", config.get().getShouldUseBait());
         uiCommandBuilder.set("#LocationCheck #CheckBox.Value", config.get().getShouldHabCheck());
         uiCommandBuilder.set("#EnvironmentCheck #CheckBox.Value", config.get().getShouldEnvironmentCheck());
         uiCommandBuilder.set("#HookEntites #CheckBox.Value", config.get().getHookEntities());
+        uiCommandBuilder.set("#EnableFishSizes #CheckBox.Value", Boolean.TRUE.equals(config.get().getEnableFishSizes()));
 
 
         ObjectArrayList<DropdownEntryInfo> entries = new ObjectArrayList<>();
@@ -136,6 +143,13 @@ public class ConfigUI extends InteractiveCustomUIPage<ConfigUI.BindingData> {
             config.get().setHookEntities(data.HookEntities);
             this.playerRef.sendMessage(Message.raw("[AA] Hook Entities set to: " + data.HookEntities));
 
+        }
+        if (data.EnableFishSizes != null) {
+            config.get().setEnableFishSizes(data.EnableFishSizes);
+            if (data.EnableFishSizes) {
+                FishStateManager.registerAllFishStates();
+            }
+            this.playerRef.sendMessage(Message.raw("[AA] Enable fish sizes set to: " + data.EnableFishSizes + ". Restart server to apply changes."));
         }
         AnglersAlmanacAPI.getConfig().save();
     }

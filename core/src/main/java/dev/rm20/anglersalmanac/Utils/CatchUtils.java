@@ -37,13 +37,16 @@ import dev.rm20.anglersalmanac.AlmanacBook.BookPageManager;
 import dev.rm20.anglersalmanac.AnglersAlmanac;
 import dev.rm20.anglersalmanac.Components.BobberComponent;
 import dev.rm20.anglersalmanac.IEvents.LootCaughtEvent;
+import dev.rm20.anglersalmanac.Metadata.FishItemData;
 import dev.rm20.anglersalmanac.Metadata.FishingContext;
 import dev.rm20.anglersalmanac.Metadata.FishingModifier;
 import dev.rm20.anglersalmanac.Metadata.MinigamePRating;
 import dev.rm20.anglersalmanac.Metadata.ZoneInfo;
 import dev.rm20.anglersalmanac.Models.FishBaitData;
 import dev.rm20.anglersalmanac.Models.FishLootManager;
+import dev.rm20.anglersalmanac.Models.FishSize;
 import dev.rm20.anglersalmanac.Models.MinigameRodStats;
+import dev.rm20.anglersalmanac.api.AnglersAlmanacAPI;
 import it.unimi.dsi.fastutil.Pair;
 
 import java.awt.*;
@@ -125,34 +128,38 @@ public class CatchUtils implements ICatchManager {
         if (currentZone != null) {
             String RawZone = currentZone.regionName();
             Region = currentZone.zoneName();
-            Biome = worldMapTracker.getCurrentBiomeName();
+            String currentBiome = worldMapTracker.getCurrentBiomeName();
+            if (currentBiome != null) {
+                Biome = currentBiome;
+            }
             ZoneInfo info = EnvironmentParser.parse(RawZone);
-            zone = info.zone();
-            tier = info.tier();
+            if (info != null) {
+                zone = info.zone();
+                tier = info.tier();
+            }
         } else {
             World world = player.getWorld();
-            //AnglersAlmanac.LOGGER.atInfo().log(world.getName());
-            String worldName = null;
-            if (world != null) {
-                worldName = world.getName();
-            }
-            if (worldName.contains("Portals_Taiga")) {
-                zone = "3";
-                Region = "Portals_Taiga";
-            } else if (worldName.contains("Portals_Hedera")) {
-                zone = "3";
-                Region = "Portals_Hedera";
-            } else if (worldName.contains("Portals_Oasis")) {
-                zone = "2";
-                Region = "Portals_Oasis";
-            } else if (worldName.contains("Portals_Jungles")) {
-                Region = "Portals_Jungles";
-            } else if (worldName.contains("Portals_Henges")) {
-                zone = "3";
-                Region = "Portals_Henges";
+            String worldName = world != null ? world.getName() : null;
+            if (worldName != null) {
+                if (worldName.contains("Portals_Taiga")) {
+                    zone = "3";
+                    Region = "Portals_Taiga";
+                } else if (worldName.contains("Portals_Hedera")) {
+                    zone = "3";
+                    Region = "Portals_Hedera";
+                } else if (worldName.contains("Portals_Oasis")) {
+                    zone = "2";
+                    Region = "Portals_Oasis";
+                } else if (worldName.contains("Portals_Jungles")) {
+                    Region = "Portals_Jungles";
+                } else if (worldName.contains("Portals_Henges")) {
+                    zone = "3";
+                    Region = "Portals_Henges";
+                }
             }
         }
 
+        int effectiveDepth = Math.max(1, depth);
 
         // Combine
         FishingContext LocationInfo = new FishingContext(
@@ -164,47 +171,51 @@ public class CatchUtils implements ICatchManager {
                 Biome,
                 y,
                 "clear",
-                depth,
+                effectiveDepth,
                 baitID,
-                FishingPowerUtils.getTotalFishingPower(store,player.getReference())
+                FishingPowerUtils.getTotalFishingPower(store, player.getReference())
         );
         // get fish
 
-
         var eventBus = HytaleServer.get().getEventBus();
-        PreFishRollEvent event = new PreFishRollEvent(bobberRef,player,LocationInfo);
+        PreFishRollEvent event = new PreFishRollEvent(bobberRef, player, LocationInfo);
 
         eventBus.dispatchFor(PreFishRollEvent.class).dispatch(event);
 
+        FishLoot lootEntry = null;
         if (event.isCancelled()) {
             String itemId = event.getOverriddenLootId();
             String modOverriding = event.getOverridingModName();
-            if(itemId == null) {
+            if (itemId == null) {
                 itemId = "Stick";
             }
-            FishLoot lootEntry = FishLootManager.getInternalFishData(itemId);
+            lootEntry = FishLootManager.getInternalFishData(itemId);
             if (lootEntry == null) {
                 AnglersAlmanac.LOGGER.atWarning().log(modOverriding + " tried to override the item to: " + itemId + " which does not exist, fall back to normal system");
+                lootEntry = FishLootManager.getRandomWeightedLoot(LocationInfo, masterModifier);
             }
-            else{
-                return lootEntry;
-            }
+        } else {
+            lootEntry = FishLootManager.getRandomWeightedLoot(LocationInfo, masterModifier);
         }
 
-//        AnglersAlmanac.LOGGER.atInfo().log(String.format(
-//                "Roll Context -> Zone: %s, Region: %s, Biome: %s, Tier: %d, Depth: %d, Y: %.2f, Modifiers: %s",
-//                LocationInfo.zone(), LocationInfo.region(), LocationInfo.biome(),
-//                LocationInfo.tier(), LocationInfo.waterDepth(), LocationInfo.yPos(),
-//                masterModifier != null ? "active" : "none"
-//        ));
-
-        FishLoot lootEntry = FishLootManager.getRandomWeightedLoot(LocationInfo, masterModifier);
         if (lootEntry == null) {
             AnglersAlmanac.LOGGER.atInfo().log("Failed fo find any valid item");
-            return FishLootManager.getInternalFishData("Stick");
+            lootEntry = FishLootManager.getInternalFishData("Stick");
         }
-        String lootID = lootEntry.getItemID();
-        return lootEntry;
+
+        if (lootEntry != null) {
+            FishLoot rolledFish = lootEntry.copy();
+            if (Boolean.TRUE.equals(AnglersAlmanacAPI.getConfig().get().getEnableFishSizes())
+                    && rolledFish.getItemID() != null && rolledFish.getItemID().startsWith("Fish_")) {
+                FishSize rolledSize = FishSizeCalculator.rollSize(LocationInfo, masterModifier, rolledFish);
+                rolledFish.setFishSize(rolledSize);
+            } else {
+                rolledFish.setFishSize(null);
+            }
+            return rolledFish;
+        }
+
+        return null;
 
     }
 
@@ -282,6 +293,12 @@ public class CatchUtils implements ICatchManager {
                 // No idea if the thing above works need testing
             }
         }
+        if (Boolean.TRUE.equals(AnglersAlmanacAPI.getConfig().get().getEnableFishSizes())
+                && loot.getItemID().startsWith("Fish_")) {
+            FishSize size = loot.getFishSize() != null ? loot.getFishSize() : FishSize.M;
+            fishStack = FishStateManager.applyFishSizeState(fishStack, size);
+            fishStack = fishStack.withMetadata(FishItemData.KEYED_CODEC, new FishItemData(size));
+        }
         DropItem(fishStack, player, commandBuffer, bobberRef);
         SaveLoot(player, loot, rating);
 
@@ -319,6 +336,10 @@ public class CatchUtils implements ICatchManager {
             if (isNewDiscovery) {
                 ItemStack itemStack = new ItemStack(loot.getItemID(),1);
                 String fishDisplayName = Message.translation(itemStack.getItem().getTranslationKey()).getAnsiMessage();
+                if (Boolean.TRUE.equals(AnglersAlmanacAPI.getConfig().get().getEnableFishSizes())
+                        && loot.getItemID() != null && loot.getItemID().startsWith("Fish_") && loot.getFishSize() != null) {
+                    fishDisplayName = fishDisplayName + " (" + loot.getFishSize().getDisplayName() + ")";
+                }
                 if (isLegendary) {
                     showDiscoveryUI(playerRef1, fishDisplayName, "anglersalmanac.fishing.caught.legDiscovered", Color.YELLOW);
                     int audio = SoundEvent.getAssetMap().getIndex("AA_Fishing_Book_New_Fish_2");

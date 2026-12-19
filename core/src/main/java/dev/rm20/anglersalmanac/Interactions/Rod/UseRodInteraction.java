@@ -167,17 +167,13 @@ public class UseRodInteraction extends SimpleInstantInteraction {
         // Attempt to remove bobber and minigame if not already.
         RemoveFishingEntities(commandBuffer, meta, world);
         Ref<EntityStore> playerRef = player.getReference();
-        if(playerRef != null) {
-            InventoryComponent.Hotbar inv = playerRef.getStore().getComponent(player.getReference(), InventoryComponent.Hotbar.getComponentType());
+        if (playerRef != null && playerRef.isValid()) {
+            InventoryComponent.Hotbar inv = playerRef.getStore().getComponent(playerRef, InventoryComponent.Hotbar.getComponentType());
             if (inv != null) {
                 updateMetadata(inv, inv.getActiveSlot(), heldItem, null, null, 0);
             }
-        }
-        else
-        {
-            PlayerRef playerRef1 = playerRef.getStore().getComponent(playerRef, PlayerRef.getComponentType());
-            if(playerRef1 == null) return;
-            AnglersAlmanac.LOGGER.atWarning().log("Failed to clear" + heldItem.getItem() +" on "+ playerRef1.getUsername());
+        } else {
+            AnglersAlmanac.LOGGER.atWarning().log("Failed to clear " + heldItem.getItem() + " (invalid player ref)");
         }
 
 
@@ -194,15 +190,13 @@ public class UseRodInteraction extends SimpleInstantInteraction {
         // Attempt to remove bobber and minigame if not already.
         RemoveFishingEntities(commandBuffer, meta, world);
         Ref<EntityStore> playerRef = player.getReference();
-        if(playerRef != null) {
-            InventoryComponent.Hotbar inv = playerRef.getStore().getComponent(player.getReference(), InventoryComponent.Hotbar.getComponentType());
-            updateMetadata(inv, slot, heldItem, null, null, 0);
-        }
-        else
-        {
-            PlayerRef playerRef1 = playerRef.getStore().getComponent(playerRef, PlayerRef.getComponentType());
-            if(playerRef1 == null) return;
-            AnglersAlmanac.LOGGER.atWarning().log("Failed to clear" + heldItem.getItem() +" on "+ playerRef1.getUsername());
+        if (playerRef != null && playerRef.isValid()) {
+            InventoryComponent.Hotbar inv = playerRef.getStore().getComponent(playerRef, InventoryComponent.Hotbar.getComponentType());
+            if (inv != null) {
+                updateMetadata(inv, slot, heldItem, null, null, 0);
+            }
+        } else {
+            AnglersAlmanac.LOGGER.atWarning().log("Failed to clear " + heldItem.getItem() + " (invalid player ref)");
         }
 
     }

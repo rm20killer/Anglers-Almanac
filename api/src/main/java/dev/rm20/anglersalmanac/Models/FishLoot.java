@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 
+@Setter
 public class FishLoot {
 
     @CodecAnnotations.Field("ItemId")
@@ -45,6 +46,10 @@ public class FishLoot {
     protected int weight;
 
     @Getter
+    @Setter
+    protected FishSize fishSize = FishSize.M;
+
+    @Getter
     @CodecAnnotations.Field("IsGlobal")
     protected boolean isGlobal;
 
@@ -67,6 +72,30 @@ public class FishLoot {
     private int size;
 
     public FishLoot() {
+    }
+
+    public FishLoot(FishLoot other) {
+        if (other != null) {
+            this.itemID = other.itemID;
+            this.entityID = other.entityID;
+            this.Name = other.Name;
+            this.Description = other.Description;
+            this.Category = other.Category;
+            this.FamilyId = other.FamilyId;
+            this.Rarity = other.Rarity;
+            this.weight = other.weight;
+            this.fishSize = other.fishSize != null ? other.fishSize : FishSize.M;
+            this.isGlobal = other.isGlobal;
+            this.habitats = other.habitats;
+            this.quantity = other.quantity;
+            this.minigameStats = other.minigameStats;
+            this.bookInfo = other.bookInfo;
+            this.size = other.size;
+        }
+    }
+
+    public FishLoot copy() {
+        return new FishLoot(this);
     }
 
     // Getters

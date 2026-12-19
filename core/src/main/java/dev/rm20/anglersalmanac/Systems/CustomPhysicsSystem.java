@@ -226,8 +226,8 @@ public class CustomPhysicsSystem extends EntityTickingSystem<EntityStore> {
         int z = (int) Math.floor(position.z);
 
         // Scan upwards from current block to find air
-        // Limit to 10 blocks to prevent lag
-        for (int y = startY; y < startY + 10; y++) {
+        // Limit to 32 blocks to prevent lag
+        for (int y = startY; y < startY + 32; y++) {
             // If the block above is water, continue stepping up
             if (isInWater(world, new Vector3d(x, y + 1, z))) {
                 continue;
@@ -252,7 +252,7 @@ public class CustomPhysicsSystem extends EntityTickingSystem<EntityStore> {
             }
         }
 
-        return depth;
+        return Math.max(1, depth);
     }
 
     @Nullable

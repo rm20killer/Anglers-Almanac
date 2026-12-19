@@ -53,7 +53,7 @@ public class MinigameRodStats implements JsonAssetWithMap<String, DefaultAssetMa
 
     @CodecAnnotations.Field("Name") public String name;
     @CodecAnnotations.Field("Description") public String description;
-    @CodecAnnotations.Field("Stats") public RodStats stats;
+    @CodecAnnotations.Field("Stats") public RodStats stats = new RodStats();
     @CodecAnnotations.Field("Modifiers") public FishingModifier.Modifiers modifiers = new FishingModifier.Modifiers();
     @CodecAnnotations.Field("EntityPullStrength") public float entityPullStrength = 1;
     private static AssetStore<String, MinigameRodStats, DefaultAssetMap<String, MinigameRodStats>> ASSET_STORE;
@@ -70,20 +70,19 @@ public class MinigameRodStats implements JsonAssetWithMap<String, DefaultAssetMa
         return id;
     }
 
-    public static RodStats getRodStatsFromRodId(String rodId){
-        RodStats stats;
-        stats = getAssetStore().getAssetMap().getAsset(rodId).stats;
-        assert stats != null;
-        return stats;
+    public static RodStats getRodStatsFromRodId(String rodId) {
+        MinigameRodStats rodData = (rodId != null) ? getAssetStore().getAssetMap().getAsset(rodId) : null;
+        if (rodData == null || rodData.stats == null) {
+            return new RodStats();
+        }
+        return rodData.stats;
     }
 
-    public static FishingModifier.Modifiers getModifiersFromRodId(String rodId){
-        FishingModifier.Modifiers modifiers;
-        modifiers = getAssetStore().getAssetMap().getAsset(rodId).modifiers;
-        if(modifiers ==null)
-        {
-            modifiers = new FishingModifier.Modifiers();
+    public static FishingModifier.Modifiers getModifiersFromRodId(String rodId) {
+        MinigameRodStats rodData = (rodId != null) ? getAssetStore().getAssetMap().getAsset(rodId) : null;
+        if (rodData == null || rodData.modifiers == null) {
+            return new FishingModifier.Modifiers();
         }
-        return modifiers;
+        return rodData.modifiers;
     }
 }

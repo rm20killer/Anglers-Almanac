@@ -13,6 +13,7 @@ import dev.rm20.anglersalmanac.AnglersAlmanac;
 import dev.rm20.anglersalmanac.Metadata.FishingContext;
 import dev.rm20.anglersalmanac.Metadata.FishingModifier;
 import dev.rm20.anglersalmanac.Registration.HytaleAsset;
+import dev.rm20.anglersalmanac.Utils.FishStateManager;
 import dev.rm20.anglersalmanac.Utils.Validator.TimePeriod;
 import dev.rm20.anglersalmanac.api.AnglersAlmanacAPI;
 import dev.rm20.anglersalmanac.api.ILootProvider;
@@ -67,7 +68,11 @@ public class FishLootManager extends FishLoot implements JsonAssetWithMap<String
 
     public static AssetStore<String, FishLootManager, DefaultAssetMap<String, FishLootManager>> getAssetStore() {
         if (ASSET_STORE == null) {
-            ASSET_STORE = AssetRegistry.getAssetStore(FishLootManager.class);
+            try {
+                ASSET_STORE = AssetRegistry.getAssetStore(FishLootManager.class);
+            } catch (Throwable t) {
+                return null;
+            }
         }
         return ASSET_STORE;
     }
@@ -76,6 +81,19 @@ public class FishLootManager extends FishLoot implements JsonAssetWithMap<String
     private AssetExtraInfo.Data data;
 
     public FishLootManager() {
+    }
+
+    public FishLootManager(FishLootManager other) {
+        super(other);
+        if (other != null) {
+            this.id = other.id;
+            this.data = other.data;
+        }
+    }
+
+    @Override
+    public FishLoot copy() {
+        return new FishLootManager(this);
     }
 
     @Override
@@ -90,10 +108,18 @@ public class FishLootManager extends FishLoot implements JsonAssetWithMap<String
 
     @Override
     public Collection<FishLootManager> getAllLoot() {
-        return getAssetStore().getAssetMap().getAssetMap().values();
+        AssetStore<String, FishLootManager, DefaultAssetMap<String, FishLootManager>> store = getAssetStore();
+        if (store == null || store.getAssetMap() == null) {
+            return Collections.emptyList();
+        }
+        return store.getAssetMap().getAssetMap().values();
     }
     public static Collection<FishLootManager> getInternalAllLoot() {
-        return getAssetStore().getAssetMap().getAssetMap().values();
+        AssetStore<String, FishLootManager, DefaultAssetMap<String, FishLootManager>> store = getAssetStore();
+        if (store == null || store.getAssetMap() == null) {
+            return Collections.emptyList();
+        }
+        return store.getAssetMap().getAssetMap().values();
     }
 
 
@@ -185,8 +211,16 @@ public class FishLootManager extends FishLoot implements JsonAssetWithMap<String
 
     public static FishLootManager getInternalFishData(String id) {
         if (id == null) return null;
+        String baseId = id.startsWith("*") ? FishStateManager.getBaseItemId(id) : id;
         return getInternalAllLoot().stream()
-                .filter(loot -> loot.getId().equalsIgnoreCase(id))
+                .filter(loot ->
+                        id.equalsIgnoreCase(loot.getId()) ||
+                                baseId.equalsIgnoreCase(loot.getId()) ||
+                                (loot.getItemID() != null && (
+                                        id.equalsIgnoreCase(loot.getItemID()) ||
+                                                baseId.equalsIgnoreCase(loot.getItemID())
+                                ))
+                )
                 .findFirst()
                 .orElse(null);
     }
@@ -368,8 +402,12 @@ public class FishLootManager extends FishLoot implements JsonAssetWithMap<String
 
     public static FishLootManager getFishDataByItemID(String itemID) {
         if (itemID == null) return null;
+        String baseId = itemID.startsWith("*") ? FishStateManager.getBaseItemId(itemID) : itemID;
         return getInternalAllLoot().stream()
-                .filter(loot -> loot.getItemID() != null && loot.getItemID().equalsIgnoreCase(itemID))
+                .filter(loot -> loot.getItemID() != null && (
+                        loot.getItemID().equalsIgnoreCase(itemID) ||
+                                loot.getItemID().equalsIgnoreCase(baseId)
+                ))
                 .findFirst()
                 .orElse(null);
     }

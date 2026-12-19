@@ -55,6 +55,11 @@ public class AnglersAlmanacConfig {
     @CodecAnnotations.Field(value = "EntityYMultiplier", doc = "How much higher the entity is launched upward based on their distance.")
     private Double EntityYMultiplier = 0.2;
 
+    @Getter
+    @Setter
+    @CodecAnnotations.Field(value = "EnableFishSizes", doc = "If caught fish can roll different sizes (XS, S, M, L, XL) with scaled item states.")
+    private Boolean EnableFishSizes = false;
+
     public AnglersAlmanacConfig() {
     }
 
